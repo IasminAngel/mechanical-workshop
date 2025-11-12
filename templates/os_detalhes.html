@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block title %}OS {{ os.numero_os }} - Oficina Mecânica{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-clipboard-check"></i> OS {{ os.numero_os }}</h1>
+            <a href="{{ url_for('ordens_servico') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Voltar
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Informações da OS</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <tr>
+                        <th width="45%">Número:</th>
+                        <td><strong>{{ os.numero_os }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Status:</th>
+                        <td>
+                            {% if os.status == 'ABERTA' %}
+                            <span class="badge bg-warning">Aberta</span>
+                            {% elif os.status == 'EM_ANDAMENTO' %}
+                            <span class="badge bg-info">Em Andamento</span>
+                            {% elif os.status == 'CONCLUIDA' %}
+                            <span class="badge bg-success">Concluída</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ os.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Abertura:</th>
+                        <td>{{ os.data_abertura.strftime('%d/%m/%Y %H:%M') if os.data_abertura else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Conclusão:</th>
+                        <td>{{ os.data_conclusao.strftime('%d/%m/%Y %H:%M') if os.data_conclusao else '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-car-front"></i> Veículo</h5>
+            </div>
+            <div class="card-body">
+                {% if veiculo %}
+                <p class="mb-1"><strong>{{ veiculo.marca }} {{ veiculo.modelo }}</strong></p>
+                <p class="mb-1">Placa: <strong>{{ veiculo.placa }}</strong></p>
+                <p class="mb-1">Ano: {{ veiculo.ano }}</p>
+                {% if cliente %}
+                <hr>
+                <p class="mb-0"><small>Proprietário: <a href="{{ url_for('detalhes_cliente', id=cliente.id_cliente) }}">{{ cliente.nome }}</a></small></p>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-person-workspace"></i> Mecânico</h5>
+            </div>
+            <div class="card-body">
+                {% if mecanico %}
+                <p class="mb-1"><strong>{{ mecanico.nome }}</strong></p>
+                <p class="mb-0"><small>{{ mecanico.especialidade or 'Sem especialidade' }}</small></p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="bi bi-currency-dollar"></i> Valores</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <tr>
+                        <th>Serviços:</th>
+                        <td class="text-end">R$ {{ "%.2f"|format(os.valor_servicos|float) }}</td>
+                    </tr>
+                    <tr>
+                        <th>Peças:</th>
+                        <td class="text-end">R$ {{ "%.2f"|format(os.valor_pecas|float) }}</td>
+                    </tr>
+                    <tr class="table-warning">
+                        <th><strong>TOTAL:</strong></th>
+                        <td class="text-end"><strong>R$ {{ "%.2f"|format(os.valor_total|float) }}</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <!-- Serviços -->
+        <div class="card mb-3">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-wrench"></i> Serviços</h5>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalServico">
+                    <i class="bi bi-plus-lg"></i> Adicionar
+                </button>
+            </div>
+            <div class="card-body">
+                {% if itens %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Serviço</th>
+                                <th>Qtd</th>
+                                <th>Valor Unit.</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in itens %}
+                            <tr>
+                                <td>{{ item.servico.descricao if item.servico else '-' }}</td>
+                                <td>{{ item.item.quantidade }}</td>
+                                <td>R$ {{ "%.2f"|format(item.item.valor_unitario|float) }}</td>
+                                <td>R$ {{ "%.2f"|format(item.item.subtotal|float) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">Nenhum serviço adicionado</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Peças -->
+        <div class="card mb-3">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-box-seam"></i> Peças</h5>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalPeca">
+                    <i class="bi bi-plus-lg"></i> Adicionar
+                </button>
+            </div>
+            <div class="card-body">
+                {% if pecas_utilizadas %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Peça</th>
+                                <th>Qtd</th>
+                                <th>Valor Unit.</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in pecas_utilizadas %}
+                            <tr>
+                                <td>{{ item.peca.descricao if item.peca else '-' }}</td>
+                                <td>{{ item.peca_utilizada.quantidade }}</td>
+                                <td>R$ {{ "%.2f"|format(item.peca_utilizada.valor_unitario|float) }}</td>
+                                <td>R$ {{ "%.2f"|format(item.peca_utilizada.subtotal|float) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">Nenhuma peça adicionada</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Atualizar Status -->
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-arrow-repeat"></i> Atualizar Status</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('atualizar_status_route', id=os.id_os) }}">
+                    <div class="row align-items-end">
+                        <div class="col-md-8">
+                            <label for="status" class="form-label">Novo Status</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="ABERTA" {% if os.status == 'ABERTA' %}selected{% endif %}>Aberta</option>
+                                <option value="EM_ANDAMENTO" {% if os.status == 'EM_ANDAMENTO' %}selected{% endif %}>Em Andamento</option>
+                                <option value="CONCLUIDA" {% if os.status == 'CONCLUIDA' %}selected{% endif %}>Concluída</option>
+                                <option value="CANCELADA" {% if os.status == 'CANCELADA' %}selected{% endif %}>Cancelada</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="bi bi-check-lg"></i> Atualizar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if os.observacoes %}
+        <div class="card mt-3">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-chat-left-text"></i> Observações</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">{{ os.observacoes }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal Adicionar Serviço -->
+<div class="modal fade" id="modalServico" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('adicionar_servico_route', id=os.id_os) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Adicionar Serviço</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="id_servico" class="form-label">Serviço</label>
+                        <select class="form-select" id="id_servico" name="id_servico" required>
+                            {% for servico in servicos_disponiveis %}
+                            <option value="{{ servico.id_servico }}">
+                                {{ servico.descricao }} - R$ {{ "%.2f"|format(servico.valor|float) }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="quantidade" class="form-label">Quantidade</label>
+                        <input type="number" class="form-control" id="quantidade" name="quantidade" value="1" min="1" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Adicionar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Adicionar Peça -->
+<div class="modal fade" id="modalPeca" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('adicionar_peca_route', id=os.id_os) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Adicionar Peça</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="id_peca" class="form-label">Peça</label>
+                        <select class="form-select" id="id_peca" name="id_peca" required>
+                            {% for peca in pecas_disponiveis %}
+                            <option value="{{ peca.id_peca }}">
+                                {{ peca.descricao }} - R$ {{ "%.2f"|format(peca.valor_unitario|float) }} (Estoque: {{ peca.estoque_atual }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="quantidade_peca" class="form-label">Quantidade</label>
+                        <input type="number" class="form-control" id="quantidade_peca" name="quantidade" value="1" min="1" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Adicionar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

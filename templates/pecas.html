@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Peças - Oficina Mecânica{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4"><i class="bi bi-box-seam"></i> Estoque de Peças</h1>
+    </div>
+</div>
+
+{% if pecas_baixas %}
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle"></i>
+    <strong>Atenção!</strong> {{ pecas_baixas|length }} peça(s) com estoque baixo.
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                {% if pecas %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Código</th>
+                                <th>Descrição</th>
+                                <th>Valor Unitário</th>
+                                <th>Estoque Atual</th>
+                                <th>Estoque Mínimo</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for peca in pecas %}
+                            <tr {% if peca.estoque_atual <= peca.estoque_minimo %}class="table-warning"{% endif %}>
+                                <td>{{ peca.id_peca }}</td>
+                                <td>{{ peca.codigo }}</td>
+                                <td>{{ peca.descricao }}</td>
+                                <td>R$ {{ "%.2f"|format(peca.valor_unitario|float) }}</td>
+                                <td>{{ peca.estoque_atual }}</td>
+                                <td>{{ peca.estoque_minimo }}</td>
+                                <td>
+                                    {% if peca.estoque_atual <= peca.estoque_minimo %}
+                                    <span class="badge bg-danger">Estoque Baixo</span>
+                                    {% elif peca.estoque_atual <= (peca.estoque_minimo * 1.5) %}
+                                    <span class="badge bg-warning">Atenção</span>
+                                    {% else %}
+                                    <span class="badge bg-success">OK</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-muted mt-3 mb-0">Total: {{ pecas|length }} peça(s)</p>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Nenhuma peça cadastrada.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

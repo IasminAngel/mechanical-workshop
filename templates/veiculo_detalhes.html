@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Detalhes do Veículo - Oficina Mecânica{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-car-front"></i> {{ veiculo.marca }} {{ veiculo.modelo }}</h1>
+            <a href="{{ url_for('veiculos') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Voltar
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Dados do Veículo</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <tr>
+                        <th width="40%">Placa:</th>
+                        <td><strong>{{ veiculo.placa }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Marca:</th>
+                        <td>{{ veiculo.marca }}</td>
+                    </tr>
+                    <tr>
+                        <th>Modelo:</th>
+                        <td>{{ veiculo.modelo }}</td>
+                    </tr>
+                    <tr>
+                        <th>Ano:</th>
+                        <td>{{ veiculo.ano }}</td>
+                    </tr>
+                    <tr>
+                        <th>Cor:</th>
+                        <td>{{ veiculo.cor or '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-person"></i> Proprietário</h5>
+            </div>
+            <div class="card-body">
+                {% if cliente %}
+                <table class="table table-sm mb-0">
+                    <tr>
+                        <th width="40%">Nome:</th>
+                        <td>
+                            <a href="{{ url_for('detalhes_cliente', id=cliente.id_cliente) }}">
+                                {{ cliente.nome }}
+                            </a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>CPF:</th>
+                        <td>{{ cliente.cpf }}</td>
+                    </tr>
+                    <tr>
+                        <th>Telefone:</th>
+                        <td>{{ cliente.telefone }}</td>
+                    </tr>
+                    <tr>
+                        <th>E-mail:</th>
+                        <td>{{ cliente.email or '-' }}</td>
+                    </tr>
+                </table>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

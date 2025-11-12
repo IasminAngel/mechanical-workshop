@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Relatórios - Oficina Mecânica{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4"><i class="bi bi-graph-up"></i> Relatórios</h1>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- OS em Aberto -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-hourglass-split"></i> Ordens de Serviço em Aberto</h5>
+            </div>
+            <div class="card-body">
+                {% if os_abertas %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Nº OS</th>
+                                <th>Placa</th>
+                                <th>Mecânico</th>
+                                <th>Data</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in os_abertas %}
+                            <tr>
+                                <td><a href="{{ url_for('detalhes_os', id=item.os.id_os) }}">{{ item.os.numero_os }}</a></td>
+                                <td>{{ item.veiculo.placa if item.veiculo else '-' }}</td>
+                                <td>{{ item.mecanico.nome if item.mecanico else '-' }}</td>
+                                <td>{{ item.os.data_abertura.strftime('%d/%m/%Y') if item.os.data_abertura else '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-muted mt-2 mb-0">Total: {{ os_abertas|length }}</p>
+                {% else %}
+                <p class="text-muted mb-0">Nenhuma OS em aberto no momento.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Peças com Estoque Baixo -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Peças com Estoque Baixo</h5>
+            </div>
+            <div class="card-body">
+                {% if pecas_baixas %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Descrição</th>
+                                <th>Atual</th>
+                                <th>Mínimo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for peca in pecas_baixas %}
+                            <tr>
+                                <td>{{ peca.codigo }}</td>
+                                <td>{{ peca.descricao }}</td>
+                                <td>{{ peca.estoque_atual }}</td>
+                                <td>{{ peca.estoque_minimo }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-muted mt-2 mb-0">Total: {{ pecas_baixas|length }}</p>
+                {% else %}
+                <p class="text-success mb-0"><i class="bi bi-check-circle"></i> Todos os estoques estão adequados!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Resumo de OS por Status -->
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Resumo de Ordens de Serviço</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <div class="border rounded p-3">
+                            <h2 class="text-warning">{{ os_abertas|length }}</h2>
+                            <p class="mb-0">Abertas</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border rounded p-3">
+                            <h2 class="text-info">{{ os_andamento|length }}</h2>
+                            <p class="mb-0">Em Andamento</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="border rounded p-3">
+                            <h2 class="text-success">{{ os_concluidas|length }}</h2>
+                            <p class="mb-0">Concluídas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

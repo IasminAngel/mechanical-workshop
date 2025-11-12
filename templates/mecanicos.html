@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Mecânicos - Oficina Mecânica{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4"><i class="bi bi-person-workspace"></i> Mecânicos</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                {% if mecanicos %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>Especialidade</th>
+                                <th>Telefone</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for mecanico in mecanicos %}
+                            <tr>
+                                <td>{{ mecanico.id_mecanico }}</td>
+                                <td>{{ mecanico.nome }}</td>
+                                <td>{{ mecanico.especialidade or '-' }}</td>
+                                <td>{{ mecanico.telefone }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-muted mt-3 mb-0">Total: {{ mecanicos|length }} mecânico(s)</p>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Nenhum mecânico cadastrado.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
